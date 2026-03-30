@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-slate-950" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>REET Network Monitoring Dashboard</title>
+<!-- Tailwind CSS v3 CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            noc: {
+              bg: '#020617',
+              card: '#0f172a',
+              accent: '#22d3ee', // Cyan-400
+              success: '#4ade80', // Green-400
+              border: '#1e293b'
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'flow': 'flow 2s linear infinite',
+          },
+          keyframes: {
+            flow: {
+              '0%': { transform: 'translateX(0)', opacity: '0' },
+              '20%': { opacity: '1' },
+              '80%': { opacity: '1' },
+              '100%': { transform: 'translateX(100px)', opacity: '0' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-animations">
+    @keyframes slide-up {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slide-up 0.5s ease-out forwards;
+    }
+    .terminal-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .terminal-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .terminal-scrollbar::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="text-slate-200 font-sans selection:bg-cyan-500/30">
+<!-- BEGIN: MainContainer -->
+<main class="min-h-screen p-4 flex flex-col gap-6 max-w-md mx-auto">
+<!-- BEGIN: Header -->
+<header class="flex flex-col gap-1" data-purpose="page-header">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-noc-accent animate-pulse"></div>
+<h1 class="text-xl font-bold tracking-tight text-white uppercase">REET Dashboard</h1>
+</div>
+<p class="text-xs text-slate-500 font-mono tracking-widest">NETWORK OPERATIONS CENTER // LIVE</p>
+</header>
+<!-- END: Header -->
+<!-- BEGIN: StatsGrid -->
+<section class="grid grid-cols-2 gap-3" data-purpose="key-metrics">
+<!-- Total Traffic -->
+<div class="bg-noc-card border border-noc-border p-3 rounded-xl shadow-lg">
+<p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Total Traffic</p>
+<div class="flex items-baseline gap-1">
+<span id="totalTraffic" class="text-2xl font-mono font-bold text-white">4.2</span>
+<span class="text-xs text-slate-500 font-mono uppercase">bytes</span>
+</div>
+</div>
+<!-- Bandwidth Saved -->
+<div class="bg-noc-card border border-noc-border p-3 rounded-xl shadow-lg ring-1 ring-noc-accent/20">
+<p class="text-[10px] text-noc-accent uppercase font-bold mb-1">Bandwidth Saved</p>
+<div class="flex items-baseline gap-1">
+<span id="savedPercent" class="text-2xl font-mono font-bold text-noc-accent">0</span>
+<span class="text-xs text-noc-accent font-mono uppercase">%</span>
+</div>
+</div>
+<!-- Forwarded -->
+<div class="bg-noc-card border border-noc-border p-3 rounded-xl shadow-lg">
+<p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Forwarded</p>
+<div class="flex items-baseline gap-1">
+<span id="forwardedTraffic" class="text-2xl font-mono font-bold text-white">0</span>
+<span class="text-xs text-slate-500 font-mono uppercase">bytes</span>
+</div>
+</div>
+<!-- Saved -->
+<div class="bg-noc-card border border-noc-border p-3 rounded-xl shadow-lg">
+<p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Data Saved</p>
+<div class="flex items-baseline gap-1">
+<span id="savedTraffic" class="text-2xl font-mono font-bold text-noc-success">0</span>
+<span class="text-xs text-noc-success font-mono uppercase">bytes</span>
+</div>
+</div>
+</section>
+<!-- END: StatsGrid -->
+<!-- BEGIN: ArchitectureDiagram -->
+<section class="bg-noc-card border border-noc-border rounded-xl p-4 relative overflow-hidden" data-purpose="network-topology">
+<h2 class="text-[10px] text-slate-400 uppercase font-bold mb-6">Redundancy Elimination Flow</h2>
+<div class="flex items-center justify-between relative py-6 px-2">
+<!-- Connecting Line Background -->
+<div class="absolute top-1/2 left-0 w-full h-[1px] bg-slate-800 -translate-y-1/2 z-0"></div>
+<!-- Node: Client -->
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-10 h-10 bg-slate-900 border border-slate-700 rounded-lg flex items-center justify-center">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-[10px] font-mono text-slate-500 uppercase">Client</span>
+</div>
+<!-- Node: Middlebox (REET) -->
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-12 h-12 bg-cyan-950 border border-noc-accent rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.2)]">
+<svg class="w-6 h-6 text-noc-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-[10px] font-mono text-noc-accent font-bold uppercase">REET Box</span>
+<!-- Animated Packet Indicators -->
+<div class="absolute -left-12 top-6 w-2 h-2 bg-noc-accent rounded-full animate-flow"></div>
+<div class="absolute -left-12 top-6 w-2 h-2 bg-noc-accent rounded-full animate-flow [animation-delay:0.7s]"></div>
+</div>
+<!-- Node: Server -->
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-10 h-10 bg-slate-900 border border-slate-700 rounded-lg flex items-center justify-center">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-[10px] font-mono text-slate-500 uppercase">Server</span>
+</div>
+</div>
+</section>
+<!-- END: ArchitectureDiagram -->
+<!-- BEGIN: EfficiencyCharts -->
+<section class="grid grid-cols-1 gap-4" data-purpose="charts-container">
+<!-- Network Efficiency Donut -->
+<div class="bg-noc-card border border-noc-border p-4 rounded-xl flex items-center justify-between overflow-hidden">
+<div>
+<h3 class="text-xs font-bold text-white mb-1">Network Efficiency</h3>
+<p class="text-[10px] text-slate-500 font-mono">ENCRYPTED DATA REDUNDANCY</p>
+</div>
+<div class="relative w-16 h-16" data-purpose="donut-chart-mockup">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-slate-800" cx="18" cy="18" fill="none" r="16" stroke-width="4"></circle>
+<circle class="stroke-noc-accent" cx="18" cy="18" fill="none" r="16" stroke-dasharray="72, 100" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span id="efficiencyValue" class="text-[10px] font-bold text-white">0%</span>
+</div>
+</div>
+</div>
+<!-- Comparison Bar Chart -->
+<div class="bg-noc-card border border-noc-border p-4 rounded-xl">
+<h3 class="text-xs font-bold text-white mb-4">Forwarded vs Saved (24h)</h3>
+<div class="flex items-end justify-between h-24 gap-2 px-2" data-purpose="bar-chart-visualization">
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-slate-800 rounded-t h-[60%] relative group">
+<div class="absolute bottom-0 w-full bg-slate-600 rounded-t h-[70%]"></div>
+</div>
+<span class="text-[8px] text-slate-500 font-mono">08:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-slate-800 rounded-t h-[80%] relative group">
+<div class="absolute bottom-0 w-full bg-noc-accent rounded-t h-[85%]"></div>
+</div>
+<span class="text-[8px] text-slate-500 font-mono">12:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-slate-800 rounded-t h-[90%] relative group">
+<div class="absolute bottom-0 w-full bg-noc-accent rounded-t h-[40%]"></div>
+</div>
+<span class="text-[8px] text-slate-500 font-mono">16:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-slate-800 rounded-t h-[70%] relative group">
+<div class="absolute bottom-0 w-full bg-noc-accent rounded-t h-[60%]"></div>
+</div>
+<span class="text-[8px] text-slate-500 font-mono">20:00</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-slate-800 rounded-t h-[40%] relative group">
+<div class="absolute bottom-0 w-full bg-noc-accent rounded-t h-[20%]"></div>
+</div>
+<span class="text-[8px] text-slate-500 font-mono">00:00</span>
+</div>
+</div>
+</div>
+</section>
+<!-- END: EfficiencyCharts -->
+<!-- BEGIN: ActivityLog -->
+<section class="flex flex-col gap-2" data-purpose="packet-log">
+<div class="flex justify-between items-center">
+<h3 class="text-[10px] text-slate-400 uppercase font-bold">Live Packet Activity</h3>
+<span class="text-[10px] text-noc-success font-mono">ACTIVE</span>
+</div>
+<div class="bg-black border border-noc-border rounded-lg p-3 h-40 overflow-y-auto terminal-scrollbar font-mono text-[10px]" id="activity-terminal">
+<!-- Log entries generated via script -->
+</div>
+</section>
+<!-- END: ActivityLog -->
+<!-- BEGIN: FooterNavigation -->
+<nav class="mt-auto bg-noc-card/80 backdrop-blur-md border border-noc-border p-2 rounded-2xl flex justify-around items-center" data-purpose="mobile-nav">
+<button class="p-2 text-noc-accent bg-noc-accent/10 rounded-xl">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<button class="p-2 text-slate-500">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<button class="p-2 text-slate-500">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</nav>
+<!-- END: FooterNavigation -->
+</main>
+<!-- END: MainContainer -->
+<script data-purpose="terminal-simulation">
+    const terminal = document.getElementById('activity-terminal');
+    const logs = [
+      { type: 'info', msg: 'Packet received from 192.168.1.14' },
+      { type: 'hash', msg: 'SHA256 Match: 4e6f...2a1c' },
+      { type: 'saved', msg: 'Redundancy found. Pointer sent.' },
+      { type: 'info', msg: 'Establishing tunnel for TLS 1.3 flow' },
+      { type: 'info', msg: 'Packet received from 10.0.0.5' },
+      { type: 'miss', msg: 'New block detected. Chunking...' },
+      { type: 'info', msg: 'Forwarding unique payload (1460 bytes)' },
+      { type: 'warn', msg: 'Latency spike detected on Node-B' },
+      { type: 'info', msg: 'Buffering stream for signature matching' }
+    ];
+
+    function createLogEntry() {
+      const log = logs[Math.floor(Math.random() * logs.length)];
+      const entry = document.createElement('div');
+      entry.className = 'mb-1 animate-slide-up';
+      
+      const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      
+      let colorClass = 'text-slate-400';
+      if(log.type === 'saved') colorClass = 'text-noc-accent font-bold';
+      if(log.type === 'hash') colorClass = 'text-noc-success';
+      if(log.type === 'warn') colorClass = 'text-yellow-500';
+
+      entry.innerHTML = `
+        <span class="text-slate-600">[${time}]</span> 
+        <span class="${colorClass}">${log.msg}</span>
+      `;
+      
+      terminal.appendChild(entry);
+      terminal.scrollTop = terminal.scrollHeight;
+
+      if (terminal.children.length > 20) {
+        terminal.removeChild(terminal.firstChild);
+      }
+    }
+
+    // Initial fill
+    for(let i=0; i<6; i++) {
+      setTimeout(createLogEntry, i * 300);
+    }
+
+    // Live loop
+    setInterval(createLogEntry, 3000);
+  </script>
+
+  <script>
+
+async function updateStats(){
+
+    const res = await fetch("/stats")
+    const data = await res.json()
+
+    document.getElementById("totalTraffic").innerText = data.total
+    document.getElementById("forwardedTraffic").innerText = data.forwarded
+    document.getElementById("savedTraffic").innerText = data.saved
+    document.getElementById("savedPercent").innerText = data.percent
+    document.getElementById("efficiencyValue").innerText = data.percent + "%"
+
+}
+
+updateStats()
+setInterval(updateStats,2000)
+
+</script>
+</body></html>
